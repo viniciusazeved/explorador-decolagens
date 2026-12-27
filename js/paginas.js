@@ -56,7 +56,7 @@ export function paginaMetodo(alvo, meta, candidatos, rampas) {
         linha("Vento bom", "até 25 graus da frente, 5 a 19 km/h, rajada até 24", "USHPA, P2"),
         linha("Atenção", "até 45 graus, ou até o limite do piloto", "critério meu"),
         linha("Limites", "19 e 24, 24 e 29, 30 e 35 km/h de vento e rajada", "USHPA e HPAC"),
-        linha("Trovoada", "risco alto pelo GFS (CAPE e índice de levantamento), só no painel do ponto", "critério meu"),
+        linha("Trovoada", "ar muito instável no GFS (CAPE, índice de levantamento e inibição), só no painel do ponto. No verão marca muitas tardes", "cortes do NWS, dos EUA"),
         linha("Térmica", "velocidade convectiva do GFS, menos 1,2 m/s da vela", "RASP e NASA"),
         linha("Teto", "menor entre a camada de mistura e a base da nuvem, em dois modelos", "GFS e ECMWF"))),
       h("p", {}, `A previsão é do modelo europeu de 9 km. Ela não enxerga a rampa: brisa de encosta, rotor e canalização entre morros ficam de fora. O histórico de vento cobre de ${meta.periodo_vento.map((d) => d.split("-").reverse().join("/")).join(" a ")}, das 9h às 17h.`)),
