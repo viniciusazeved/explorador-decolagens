@@ -58,7 +58,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--biruta); margi
 
 /* lista */
 .lista-topo { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 4px; font-size: 12.5px; gap: 10px; }
-.lista-topo h2 { white-space: nowrap; } .lista-topo .campo { min-width: 0; white-space: nowrap; } .lista-topo select { max-width: 150px; }
+.lista-topo h2 { white-space: nowrap; } .lista-topo .campo { min-width: 0; white-space: nowrap; display: flex; align-items: baseline; gap: 5px; } .lista-topo select { min-width: 0; flex: 0 1 150px; }
 .lista { list-style: none; padding: 0; }
 .item { display: grid; grid-template-columns: 34px 1fr auto; column-gap: 11px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linha); padding: 9px 0; }
 .item:hover { background: var(--fundo); }
@@ -180,7 +180,7 @@ main { position: relative; min-width: 0; height: 100vh; }
 .coluna.agora { box-shadow: inset 0 3px 0 var(--biruta); }
 
 @media (max-width: 820px) {
-  body { grid-template-columns: 1fr; grid-template-rows: 56dvh 44dvh; }
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56dvh 44dvh; }
   main { grid-row: 1; height: 56dvh; } #painel { grid-row: 2; height: 44dvh; border-right: 0; border-top: 1px solid var(--linha); }
   .topo { padding-top: 9px; } .topo h1 { font-size: 15px; } .abas { gap: 14px; font-size: 12.5px; margin-top: 2px; }
   #camadas { max-height: calc(56dvh - 130px); } #leitura, .so-largo { display: none; }
@@ -191,6 +191,8 @@ main { position: relative; min-width: 0; height: 100vh; }
   .caixa-filtros > summary { display: list-item; padding: 8px 0; font-size: 13.5px; } .caixa-filtros { border-bottom: 1px solid var(--linha); } .caixa-filtros .filtros { margin-top: 4px; border-bottom: 0; }
   .hora { min-height: 36px; }
 }
+/* celular estreito, de 360 pontos: o raio, a palavra chuva e o nome do dia têm de caber na célula */
+@media (max-width: 380px) { .hora { gap: 1px; } .chuva { font-size: 11px; } .semana thead th { font-size: 10.5px; } }
 /* celular deitado: sobra pouco mapa, então ficam só a localização e a barra curta */
 @media (max-height: 500px) { .maplibregl-ctrl-top-right .maplibregl-ctrl-group:first-child { display: none; } }
 @media (max-height: 500px) and (max-width: 820px) { .tempo-topo .estado:not(:has(.velha)) { display: none; } }
