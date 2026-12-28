@@ -36,9 +36,9 @@ export function paginaRampas(alvo, meta) {
   requestAnimationFrame(() => graficos.forEach(([g, d]) => curva(g, d)));
 }
 
-export function paginaMetodo(alvo, meta, candidatos, rampas) {
+export function paginaMetodo(alvo, meta, candidatos, rampas, morrotes) {
   if (alvo.childElementCount) return;
-  const p = meta.parametros, linha = (a, b, c) => h("tr", {}, h("th", { scope: "row" }, a), h("td", {}, b), h("td", {}, c));
+  const p = meta.parametros, t = meta.morrotes, linha = (a, b, c) => h("tr", {}, h("th", { scope: "row" }, a), h("td", {}, b), h("td", {}, c));
   const fora = (href, t) => h("a", { href, target: "_blank", rel: "noopener" }, t), ccby = () => fora("https://creativecommons.org/licenses/by/4.0/deed.pt-br", "CC BY 4.0");
   poe(alvo,
     h("h2", {}, "Método e limites"),
@@ -51,10 +51,19 @@ export function paginaMetodo(alvo, meta, candidatos, rampas) {
         h("li", {}, "Dou a nota juntando quatro coisas: terreno parecido com rampa, facilidade do pouso, acesso e vento de frente ao longo do ano. Os pesos mudam na aba Explorar."))),
     h("section", { className: "bloco" }, h("h3", {}, "O planeio sem térmica"),
       h("p", {}, `A conta parte de uma vela EN B a ${num(p.velocidade_ar_kmh)} km/h, com planeio de ${num(p.planeio_ar_calmo)}:1 em ar parado e o ar descendo a ${num(p.ar_descendente_ms, 1)} m/s. Isso dá ${num(p.planeio_calmo, 1)}:1 em dia calmo e ${num(p.planeio_vento_contra, 1)}:1 com 10 km/h de vento contra. Como se decola contra o vento e o pouso costuma ficar na frente, o vento quase sempre atrapalha. A descida de ${num(p.ar_descendente_ms, 1)} m/s é uma premissa minha, sem medição na região.`)),
+    h("section", { className: "bloco" }, h("h3", {}, "Os morrotes de treino"),
+      h("p", {}, "Morrote é o morro baixo em que dá para inflar, decolar e pousar várias vezes no mesmo dia. A norma alemã de formação usa de 30 a 100 m de altura, e as escolas brasileiras que li vão de 20 a 80 m."),
+      h("ol", { className: "passos" },
+        h("li", {}, `Procuro encosta de pasto com ${num(t.altura_m[0])} a ${num(t.altura_m[1])} m de altura e descida média de ${num(t.inclina_graus[0])} a ${num(t.inclina_graus[1])} graus, que acabe em terreno plano e tenha estrada a até ${num(t.estrada_m)} m. Na lista final, a mais longe ficou a ${num(Math.max(...morrotes.map((m) => m.estrada)))} m.`),
+        h("li", {}, `Em cada encosta, testo 16 lados. A linha do voo e o campo não podem ter árvore, casa, água nem estrada, e ficam a ${num(t.fio_m)} m ou mais de fio mapeado.`),
+        h("li", {}, "A nota junta a descida (30%), o campo (25%), o acesso (25%) e os ventos que servem (20%)."),
+        h("li", {}, `Os melhores foram olhados um a um na imagem de satélite, por leitura automática com inteligência artificial. Dos ${num(t.vistos)} olhados, ${num(t.reprovados)} saíram, quase sempre por árvore no campo, córrego, erosão, mato ou brejo. Ficaram ${num(morrotes.length)}, com pelo menos 1 km entre um e outro. O que apareceu de ruim nos que ficaram está escrito no painel de cada um.`)),
+      h("p", {}, "O corte é apertado: os três morrotes de treino que já estavam cadastrados na região ficaram abaixo dele. Então lugar bom também fica de fora.")),
     h("section", { className: "bloco" }, h("h3", {}, "Vento e térmica"),
       h("table", { className: "tabela" }, h("tbody", {},
         linha("Vento bom", "até 25 graus da frente, 5 a 19 km/h, rajada até 24", "USHPA, P2"),
         linha("Atenção", "até 45 graus, ou até o limite do piloto", "critério meu"),
+        linha("Treino no morrote", "bom de 5 a 15 km/h com rajada até 19; no limite, até 19 com rajada de 24", "escolas do Brasil e USHPA, P1 e P2"),
         linha("Limites", "19 e 24, 24 e 29, 30 e 35 km/h de vento e rajada", "USHPA e HPAC"),
         linha("Trovoada", "ar muito instável no GFS (CAPE, índice de levantamento e inibição), só no painel do ponto. No verão marca muitas tardes", "cortes do NWS, dos EUA"),
         linha("Térmica", "velocidade convectiva do GFS, menos 1,2 m/s da vela", "RASP e NASA"),
@@ -79,6 +88,7 @@ export function paginaMetodo(alvo, meta, candidatos, rampas) {
         h("li", {}, fora("https://dados.mma.gov.br/dataset/unidadesdeconservacao", "Cadastro Nacional de Unidades de Conservação"), ", Ministério do Meio Ambiente e Mudança do Clima, licença Creative Commons Atribuição."),
         h("li", {}, fora("https://geoaisweb.decea.mil.br/", "GeoAISWEB"), ", do DECEA. O portal AISWEB, do mesmo órgão, traz o selo ", ccby(), ". Município e estado de cada ponto: IBGE."),
         h("li", {}, "ERA5, Copernicus Climate Change Service, ", ccby(), ". Previsão e histórico de vento do ECMWF e da NOAA, pela Open-Meteo."),
+        meta.chave_esri ? h("li", {}, "Imagem de satélite: World Imagery, da Esri. Quem usa este mapa concorda com os ", fora("https://www.esri.com/content/dam/esrisites/en-us/media/legal/platform/platform-legal.pdf", "termos da Esri"), ". A imagem pode ter anos e não substitui a vistoria no local.") : null,
         h("li", {}, "O crédito das imagens e dos mapas de fundo fica no canto do mapa."))),
-    h("p", { className: "rotulo" }, `${num(candidatos.length)} pontos calculados em ${new Date(meta.gerado).toLocaleDateString("pt-BR")}. Os critérios vêm de DHV, FFVL, USHPA e HPAC. `, fora("https://open-meteo.com/", "Weather data by Open-Meteo.com"), ", licença ", fora("https://creativecommons.org/licenses/by/4.0/deed.pt-br", "CC BY 4.0"), ", com interpolação e contas minhas."));
+    h("p", { className: "rotulo" }, `${num(candidatos.length)} pontos e ${num(morrotes.length)} morrotes calculados em ${new Date(meta.gerado).toLocaleDateString("pt-BR")}. Os critérios vêm de DHV, FFVL, USHPA e HPAC. `, fora("https://open-meteo.com/", "Weather data by Open-Meteo.com"), ", licença ", fora("https://creativecommons.org/licenses/by/4.0/deed.pt-br", "CC BY 4.0"), ", com interpolação e contas minhas."));
 }

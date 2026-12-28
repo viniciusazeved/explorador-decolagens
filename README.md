@@ -6,7 +6,9 @@ Abrir: https://viniciusazeved.github.io/explorador-decolagens/
 
 **Os pontos são candidatos a vistoria, não rampas liberadas.** Ninguém conferiu no local dono, cerca, fio, pouso nem espaço aéreo. O relevo tem células de 30 m. Antes de voar, visite, peça autorização e confira a versão em vigor do espaço aéreo no DECEA.
 
-O mapa mostra a frente de cada encosta, o planeio até o pouso em dia calmo e com vento contra, a estrada mais perto, o vento previsto para os próximos dias e o histórico do ano. Tudo é calculado no navegador. O método e os limites estão na aba "Método e limites".
+O mapa mostra a frente de cada encosta, o planeio até o pouso em dia calmo e com vento contra, a estrada mais perto, o vento previsto para os próximos dias e o histórico do ano. Tudo é calculado no navegador. O método e os limites estão na aba "Método".
+
+A aba "Morrotes" procura morro baixo de pasto, com campo no pé e estrada na porta, para inflar, treinar vela nova e dar aula. Dá para filtrar pela distância de casa, pela distância da estrada, pela altura e pelos lados de vento que servem. Os morrotes foram olhados na imagem de satélite por leitura automática, e a visita ao local continua sendo indispensável.
 
 ## Fontes e licenças
 
@@ -28,3 +30,5 @@ Os dados de terceiros foram recortados, reamostrados e combinados. O uso é sem 
 Município e estado de cada ponto: IBGE. O crédito das imagens e dos mapas de fundo fica no canto do mapa.
 
 As rampas usadas para ajustar e conferir o modelo vêm do XC Brasil e do Guia 4 Ventos e não são publicadas aqui.
+
+A imagem de satélite é a World Imagery, da Esri. Quem usa este mapa concorda com os [termos da Esri](https://www.esri.com/content/dam/esrisites/en-us/media/legal/platform/platform-legal.pdf). A imagem pode ter anos e não substitui a vistoria no local.

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Explorador de decolagens</title>
-<meta name="description" content="Encostas com jeito de rampa e pouso alcançável sem térmica no Sul Fluminense, na Bocaina e na Mantiqueira. São candidatos a vistoria, não rampas liberadas.">
+<meta name="description" content="Encostas com jeito de rampa e pouso alcançável sem térmica, e morrotes de treino perto de estrada, no Sul Fluminense, na Bocaina e na Mantiqueira. São lugares para visitar, não rampas liberadas.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://viniciusazeved.github.io/explorador-decolagens/">
 <meta property="og:title" content="Explorador de decolagens">
-<meta property="og:description" content="Encostas com jeito de rampa e pouso alcançável sem térmica no Sul Fluminense, na Bocaina e na Mantiqueira. São candidatos a vistoria, não rampas liberadas.">
+<meta property="og:description" content="Encostas com jeito de rampa e pouso alcançável sem térmica, e morrotes de treino perto de estrada, no Sul Fluminense, na Bocaina e na Mantiqueira. São lugares para visitar, não rampas liberadas.">
 <meta property="og:image" content="https://viniciusazeved.github.io/explorador-decolagens/capa.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,15 +22,19 @@
 </head>
 <body>
 <aside id="painel" aria-label="Painel">
+  <button id="puxador" type="button" aria-controls="painel" aria-expanded="false" aria-label="Abrir o painel"></button>
   <header class="topo">
     <h1>Explorador de decolagens</h1>
+    <p id="conta" class="so-cel"></p>
     <nav class="abas" aria-label="Seções">
       <button data-aba="explorar" aria-current="page">Explorar</button>
-      <button data-aba="rampas">O que faz uma rampa</button>
-      <button data-aba="metodo">Método e limites</button>
+      <button data-aba="treino">Morrotes</button>
+      <button data-aba="rampas"><span class="so-largo">O que faz uma rampa</span><span class="so-cel">Rampas</span></button>
+      <button data-aba="metodo">Método</button>
     </nav>
   </header>
   <div class="corpo" id="aba-explorar"><p id="abrindo">Abrindo o mapa.</p></div>
+  <div class="corpo" id="aba-treino" hidden></div>
   <div class="corpo" id="aba-ponto" hidden></div>
   <div class="corpo" id="aba-rampas" hidden></div>
   <div class="corpo" id="aba-metodo" hidden></div>

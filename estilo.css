@@ -38,7 +38,7 @@ a:hover, .ligacao:hover { color: var(--biruta); }
 .caixa-filtros > summary { display: none; }
 .filtros { margin: 14px 0 4px; padding-bottom: 12px; border-bottom: 1px solid var(--linha); display: grid; gap: 10px; }
 .filtro-duplo { display: grid; grid-template-columns: 136px 1fr; gap: 16px; }
-.filtro-duplo > div { display: grid; gap: 8px; align-content: start; }
+.filtro-duplo > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-width: 0; }
 .rosa path { fill: #dfe8ea; cursor: pointer; transition: fill .12s; }
 .rosa path[aria-pressed="true"] { fill: var(--biruta); }
 .rosa path:hover { fill: #f29a63; }
@@ -51,7 +51,7 @@ a:hover, .ligacao:hover { color: var(--biruta); }
 input[type="range"] { width: 100%; accent-color: var(--biruta); height: 18px; margin: 0; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--biruta); margin: 0 7px 0 0; vertical-align: -1px; }
 .filtro-linha { display: grid; gap: 5px; font-size: 12.5px; }
-.campo select { border: 1px solid var(--linha); background: var(--papel); border-radius: 5px; padding: 3px 6px; }
+.campo select { border: 1px solid var(--linha); background: var(--papel); border-radius: 5px; padding: 3px 6px; max-width: 100%; }
 .pesos summary, details summary { cursor: pointer; font-size: 12.5px; color: #1d628c; }
 .pesos[open] { display: grid; gap: 8px; }
 .pesos .regua { margin-top: 6px; }
@@ -105,7 +105,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--biruta); margi
 .traco { width: 20px; border-top: 2px solid var(--biruta); } .traco.tracejado { border-top: 2px dashed var(--tinta); margin-left: 10px; }
 .cuidados dt { font-weight: 700; } .cuidados dd { margin-bottom: 9px; }
 .cuidados dt::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--aceitavel); transform: rotate(45deg); margin-right: 9px; }
-.conferir, .passos { padding-left: 18px; } .conferir li, .passos li { margin-bottom: 5px; }
+p + .passos { margin-top: 8px; } .conferir, .passos { padding-left: 18px; } .conferir li, .passos li { margin-bottom: 5px; }
 .ligacoes { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; }
 .alerta { font-weight: 700; color: #a32f0a; }
 .cabeca + .alerta:not(:empty) { margin: 0 0 10px; }
@@ -179,23 +179,55 @@ main { position: relative; min-width: 0; height: 100vh; }
 .coluna.passou { opacity: .4; }
 .coluna.agora { box-shadow: inset 0 3px 0 var(--biruta); }
 
+/* peças que só o celular mostra */
+#puxador, .so-cel, .curto { display: none; }
+
 @media (max-width: 820px) {
-  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56dvh 44dvh; }
-  main { grid-row: 1; height: 56dvh; } #painel { grid-row: 2; height: 44dvh; border-right: 0; border-top: 1px solid var(--linha); }
-  .topo { padding-top: 9px; } .topo h1 { font-size: 15px; } .abas { gap: 14px; font-size: 12.5px; margin-top: 2px; }
-  #camadas { max-height: calc(56dvh - 130px); } #leitura, .so-largo { display: none; }
-  #tempo { padding: 6px 12px 7px; } .tempo-topo { justify-content: space-between; gap: 4px 8px; } .tempo-topo .estado { order: 3; flex: 0 0 100%; font-size: 12px; line-height: 1.35; } .tempo-topo select { max-width: 176px; font-size: 12px; padding: 3px; } .segmento { margin-left: 0; } .segmento button { padding: 3px 9px; white-space: nowrap; }
-  /* um dia por vez, com coluna larga para o dedo e a hora escrita embaixo */
-  .dias { grid-template-columns: repeat(7, 318px); scrollbar-width: none; margin-top: 3px; scroll-snap-type: x proximity; } .dia { scroll-snap-align: start; }
+  /* o mapa ocupa a tela inteira e o painel vira uma folha presa embaixo, que o dedo arrasta (js/folha.js) */
+  html, body { overflow: hidden; overscroll-behavior: none; }
+  body { display: block; }
+  main { position: fixed; inset: 0; height: auto; }
+  #painel { position: fixed; inset: 48px 0 0; height: auto; border: 0; border-radius: 12px 12px 0 0; box-shadow: 0 0 9px rgba(18, 48, 59, .45); transform: translateY(calc(100% - 190px)); transition: transform .3s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+  #painel.solta { transition: none; }
+  #puxador { display: block; flex: none; height: 20px; border: 0; padding: 0; background: none; touch-action: none; }
+  #puxador::before { content: ""; display: block; width: 44px; height: 4px; margin: 0 auto; border-radius: 2px; background: #9fb1b8; }
+  .so-cel { display: revert; }
+  #leitura, .so-largo { display: none; }
+  .topo { padding-top: 0; touch-action: none; -webkit-user-select: none; user-select: none; } .topo h1 { font-size: 15px; } .abas { gap: 14px; font-size: 12.5px; margin-top: 0; }
+  #conta { color: var(--suave); font-size: 12.5px; padding-bottom: 10px; } .lista-topo h2 { display: none; } /* a contagem já está no cabeçalho */
+  .corpo { overscroll-behavior: contain; padding-bottom: calc(40px + var(--sobra, 0px)); }
+  /* com um ponto aberto, o nome dele é o cabeçalho e o botão de fechar fica na linha do puxador */
+  body[data-aba="ponto"] .topo { display: none; } body[data-aba="ponto"] #puxador { height: 34px; }
+  #aba-ponto { padding-top: 2px; } .voltar { position: absolute; top: 0; right: 0; margin: 0; border: 0; background: none; padding: 9px 18px; color: #1d628c; }
+  .cabeca { grid-template-columns: 60px 1fr; align-items: start; } .cabeca h2 { font-size: 16px; } .glifo svg { display: block; width: 60px; height: 60px; }
+
+  .nota-grande { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; } body[data-folha="baixa"] .curto { display: block; } .atalho:not(:empty) + .resumo { margin-top: 8px; }
+
+  #camadas { max-height: calc(100% - var(--tempo, 130px) - 58px); } #camadas:empty { display: none; } #camadas fieldset { gap: 0; } #camadas label { display: flex; align-items: center; min-height: 34px; }
+  /* com a folha inteira só sobra uma faixa do mapa: os botões ficariam cortados */
+  body[data-folha="alta"] :is(#camadas, .maplibregl-ctrl-top-right) { visibility: hidden; }
+  .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { transition: bottom .3s; }
+  .maplibregl-ctrl-bottom-left { max-width: none; z-index: 3; } .maplibregl-ctrl-attrib { font-size: 10.5px; line-height: 1.4; } /* aberta, a caixa de créditos fica larga e baixa, por cima da escala */
+  /* pela nota sobra só a chave de cores; a barra de horas abre com o vento previsto */
+  #tempo { left: 8px; right: 8px; bottom: calc(var(--baixa, 78px) + 8px); border: 0; border-radius: 6px; padding: 7px 10px 4px; box-shadow: 0 1px 5px rgba(18, 48, 59, .35); }
+  #tempo[data-modo="nota"] { right: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); padding: 3px; } #tempo[data-modo="nota"] .segmento { border: 0; } #tempo[data-modo="nota"] :is(.dias, label) { display: none; } #tempo[data-modo="nota"]:has(.velha) { padding: 7px 10px; }
+  .tempo-topo { justify-content: space-between; gap: 4px 8px; } .tempo-topo .estado { order: 3; flex: 0 0 100%; font-size: 12px; line-height: 1.35; } .tempo-topo .estado:not(:has(.velha)) { display: none; } .tempo-topo label { flex: 1 1 120px; min-width: 0; text-align: right; } .tempo-topo select { width: 100%; max-width: 166px; font-size: 12px; padding: 5px 2px; } .segmento { margin-left: 0; } .segmento button { padding: 5px 9px; white-space: nowrap; }
+  /* um dia por vez, com coluna larga para o dedo e a hora escrita embaixo; o começo do dia seguinte aparece, para se ver que há mais */
+  .dias { grid-template-columns: repeat(7, min(318px, 100% - 26px)); scrollbar-width: none; margin-top: 5px; scroll-snap-type: x proximity; } .dia { scroll-snap-align: start; }
+  .dia-legenda { float: right; font-size: 12px; } .dia-legenda .marca + .marca { margin-left: 10px; } .dia-legenda .marca i { width: 10px; height: 10px; margin-right: 5px; }
   .horas.marcas { display: grid; height: 15px; justify-items: center; font-size: 11px; line-height: 15px; color: var(--suave); white-space: nowrap; }
   .caixa-filtros > summary { display: list-item; padding: 8px 0; font-size: 13.5px; } .caixa-filtros { border-bottom: 1px solid var(--linha); } .caixa-filtros .filtros { margin-top: 4px; border-bottom: 0; }
-  .hora { min-height: 36px; }
+  .hora { min-height: 36px; } .hora:has(.raio):has(.chuva) { flex-direction: column; gap: 0; }
+  .semana thead th { white-space: normal; word-spacing: 100vw; line-height: 1.15; padding-bottom: 2px; } /* dia da semana em cima, dia do mês embaixo */
+  /* alvo de toque maior, sem aumentar o que se vê */
+  .regua input[type="range"] { height: 36px; margin-block: -8px; }
+  .ligacoes { gap: 0 16px; margin-top: 4px; } .ligacoes > * { display: inline-flex; align-items: center; min-height: 40px; }
+  .glifo .letra-rosa { font-size: 14px; }
 }
-/* celular estreito, de 360 pontos: o raio, a palavra chuva e o nome do dia têm de caber na célula */
-@media (max-width: 380px) { .hora { gap: 1px; } .chuva { font-size: 11px; } .semana thead th { font-size: 10.5px; } }
-/* celular deitado: sobra pouco mapa, então ficam só a localização e a barra curta */
+/* celular estreito, de 360 pontos: a seta e o número têm de caber na célula com o raio */
+@media (max-width: 380px) { .hora { gap: 1px; } .chuva { font-size: 11px; } }
+/* celular deitado: sobra pouco mapa, então dos controles fica só a localização */
 @media (max-height: 500px) { .maplibregl-ctrl-top-right .maplibregl-ctrl-group:first-child { display: none; } }
-@media (max-height: 500px) and (max-width: 820px) { .tempo-topo .estado:not(:has(.velha)) { display: none; } }
 /* nas páginas de leitura o painel alarga, para o texto e os gráficos respirarem */
 @media (min-width: 1120px) { body[data-aba="rampas"], body[data-aba="metodo"] { grid-template-columns: clamp(460px, 40vw, 640px) minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

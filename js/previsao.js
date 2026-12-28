@@ -7,8 +7,11 @@ export const PERFIS = {
   intermediario: { nome: "Intermediário", vento: 24, rajada: 29 },
   experiente: { nome: "Experiente", vento: 30, rajada: 35 },
 };
+/** Treino no morrote: vento bom até 15 km/h, das escolas brasileiras, sem rajada acima de 19; no limite, até 19 com rajada de 24, da USHPA. */
+export const TREINO = { nome: "Treino", vento: 19, rajada: 24, ventoBom: 15, rajadaBoa: 19 };
+const bom = (perfil) => [Math.min(perfil.ventoBom ?? 19, perfil.vento), Math.min(perfil.rajadaBoa ?? 24, perfil.rajada)];
 export const CLASSES = {
-  boa: { nome: "Vento bom", legenda: "ponto novo com vento bom", texto: "vento de frente, 5 a 19 km/h, rajada até 24" },
+  boa: { nome: "Vento bom", legenda: "ponto novo com vento bom" },
   aceitavel: { nome: "Atenção", legenda: "atenção, de lado ou no limite", texto: "vento meio de lado ou perto do limite" },
   fraca: { nome: "Fraco", legenda: "vento fraco, menos de 5 km/h", texto: "menos de 5 km/h, depende da brisa da encosta" },
   ruim: { nome: "Não", legenda: "não dá, vento errado ou chuva", texto: "vento de lado, de costas, forte ou com chuva" },
@@ -28,9 +31,13 @@ export function classifica(v, frentes, perfil) {
   if (!(v.rajada <= perfil.rajada && v.vel <= perfil.vento) || v.chuva >= 0.2) return "ruim";
   if (v.vel < 5) return "fraca";
   const desvio = Math.min(...frentes.map((f) => Math.abs(((v.dir - f + 540) % 360) - 180)));
-  if (desvio <= 25 && v.vel <= Math.min(19, perfil.vento) && v.rajada <= Math.min(24, perfil.rajada)) return "boa";
+  const [vento, rajada] = bom(perfil);
+  if (desvio <= 25 && v.vel <= vento && v.rajada <= rajada) return "boa";
   return desvio <= 45 ? "aceitavel" : "ruim";
 }
+
+/** O que a classe quer dizer, com os limites do perfil. */
+export const explica = (classe, perfil) => (classe === "boa" ? `vento de frente, 5 a ${bom(perfil)[0]} km/h, rajada até ${bom(perfil)[1]}` : CLASSES[classe].texto);
 
 /** Por que a hora ficou ruim, em palavras. */
 export function motivo(v, frentes, perfil) {
@@ -39,7 +46,7 @@ export function motivo(v, frentes, perfil) {
   if (v.rajada > perfil.rajada) return `rajada de ${Math.round(v.rajada)} km/h`;
   if (v.vel > perfil.vento) return `vento de ${Math.round(v.vel)} km/h`;
   const desvio = Math.min(...frentes.map((f) => Math.abs(((v.dir - f + 540) % 360) - 180)));
-  return desvio > 120 ? "vento de costas" : desvio > 45 ? "vento de lado" : desvio > 25 ? "vento meio de lado" : v.vel > 19 ? `vento de ${Math.round(v.vel)} km/h` : v.rajada > 24 ? `rajada de ${Math.round(v.rajada)} km/h` : "";
+  return desvio > 120 ? "vento de costas" : desvio > 45 ? "vento de lado" : desvio > 25 ? "vento meio de lado" : v.vel > bom(perfil)[0] ? `vento de ${Math.round(v.vel)} km/h` : v.rajada > bom(perfil)[1] ? `rajada de ${Math.round(v.rajada)} km/h` : "";
 }
 
 /** Busca na Open-Meteo, com cópia guardada por 90 minutos no mesmo dia. Sem rede, devolve a cópia velha e avisa. */

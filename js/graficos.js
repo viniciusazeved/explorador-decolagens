@@ -21,6 +21,25 @@ export function perfilDoVoo(div, { d, z, copa }, planeios) {
   }), OPCOES);
 }
 
+/** Corte do morrote em metros acima do campo, com a linha da vela sem vento e com vento, cada uma até onde os pés tocam o chão. */
+export function perfilDoMorrote(div, { d, z }, planeios) {
+  const base = Math.min(...z), topo = z[0] - base, ate = (x) => { const k = Math.min(d.length - 2, Math.floor(x / 15)); return z[k] + (z[k + 1] - z[k]) * (x - d[k]) / 15 - base; };
+  const voo = (g) => {
+    let x0 = 0;
+    while (x0 < 90 && ate(x0 + 5) > ate(x0) - 5 / g) x0 += 5; // no topo arredondado a corrida vai até a encosta cair mais do que a vela
+    const p = [[0, topo], [x0, ate(x0)]];
+    for (let x = x0 + 5; x <= d.at(-1); x += 5) { const y = ate(x0) - (x - x0) / g; if (x > x0 + 15 && y <= ate(x)) { p.push([x, ate(x)]); break; } p.push([x, y]); }
+    return p;
+  };
+  const linhas = planeios.map((p) => ({ ...p, voo: voo(p.planeio) }));
+  window.Plotly?.react(div, [
+    { x: d, y: z.map((v) => v - base), mode: "lines", fill: "tozeroy", fillcolor: TERRA, line: { color: "#9b8a63", width: 1 }, hovertemplate: "%{y:.0f} m<extra>chão</extra>" },
+    ...linhas.map((p) => ({ x: p.voo.map((q) => q[0]), y: p.voo.map((q) => q[1]), mode: "lines", line: { color: p.cor ?? BIRUTA, width: 2, dash: p.traco ?? "solid" }, hovertemplate: `%{y:.0f} m<extra>${p.nome}</extra>` })),
+    { x: linhas.map((p) => p.voo.at(-1)[0]), y: linhas.map((p) => p.voo.at(-1)[1]), mode: "markers", marker: { size: 8, color: linhas.map((p) => p.cor ?? BIRUTA) }, hoverinfo: "skip" },
+  ], quadro({ height: 170, margin: { l: 46, r: 12, t: 8, b: 30 }, xaxis: eixo({ ticksuffix: " m", range: [0, d.at(-1)], showgrid: false, nticks: 6 }), yaxis: eixo({ range: [0, topo * 1.12 + 2], ticksuffix: " m", nticks: 4 }) }), OPCOES);
+  return linhas.map((p) => p.voo.at(-1)[0]);
+}
+
 const aoLado = (y, text) => ({ xref: "paper", x: 1, y, text, showarrow: false, xanchor: "left", xshift: 5, font: { ...FONTE, color: TINTA } });
 /** Afasta rótulos da margem que cairiam um em cima do outro. */
 const separa = (itens, minimo) => {

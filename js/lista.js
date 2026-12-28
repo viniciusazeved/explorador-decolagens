@@ -1,4 +1,4 @@
-// Filtros, notas e lista de candidatos.
+// Filtros, notas e lista de candidatos, com as peças que a lista de morrotes também usa.
 import { h, poe, svg, fatia, disco, deslizante, SIGLAS, NOMES, setorDe, num, metros, distancia, nomeDo, paredao, km } from "./util.js";
 import { CLASSES } from "./previsao.js";
 
@@ -25,10 +25,9 @@ export function filtra(lista, f) {
   });
 }
 
-/** Painel de filtros. Chama ao() sempre que algo muda. */
-export function filtros(estado, ao) {
-  const f = estado.filtros;
-  const rosa = svg("svg", { viewBox: "0 0 132 132", width: 132, height: 132, class: "rosa", role: "group", "aria-label": "Lados para onde a encosta olha" });
+/** Rosa em que se escolhem os lados. Chama ao() sempre que algo muda. */
+export function rosaDeLados(f, ao, rotulo) {
+  const rosa = svg("svg", { viewBox: "0 0 132 132", width: 132, height: 132, class: "rosa", role: "group", "aria-label": rotulo });
   const pinta = () => [...rosa.querySelectorAll("path")].forEach((p, k) => p.setAttribute("aria-pressed", f.setores.has(k)));
   SIGLAS.forEach((s, k) => {
     const troca = () => {
@@ -44,17 +43,27 @@ export function filtros(estado, ao) {
       svg("text", { x: 66 + 44 * Math.sin(a), y: 66 - 44 * Math.cos(a), "text-anchor": "middle", "dominant-baseline": "central" }, s));
   });
   pinta();
-  const regua = (rotulo, chave, min, max, passo, texto, alvo = f) => {
+  return rosa;
+}
+
+/** Régua e caixa de marcar presas a um campo dos filtros. */
+export const pecas = (f, ao) => ({
+  regua: (rotulo, chave, min, max, passo, texto, alvo = f) => {
     const saida = h("output", {}, texto(alvo[chave]));
     return h("label", { className: "regua" }, h("span", {}, rotulo, saida),
       deslizante({ min, max, step: passo, value: alvo[chave], oninput: (e) => { alvo[chave] = Number(e.target.value); saida.textContent = texto(alvo[chave]); ao(); } }));
-  };
-  const caixa = (rotulo, chave) => h("label", { className: "caixa" }, h("input", { type: "checkbox", checked: f[chave], onchange: (e) => { f[chave] = e.target.checked; ao(); } }), rotulo);
+  },
+  caixa: (rotulo, chave) => h("label", { className: "caixa" }, h("input", { type: "checkbox", checked: f[chave], onchange: (e) => { f[chave] = e.target.checked; ao(); } }), rotulo),
+});
+
+/** Painel de filtros. Chama ao() sempre que algo muda. */
+export function filtros(estado, ao) {
+  const f = estado.filtros, { regua, caixa } = pecas(f, ao);
   const raio = regua("Até", "raio", 10, 120, 5, (v) => `${v} km`);
   raio.hidden = !f.cidade;
   return h("section", { className: "filtros" },
     h("div", { className: "filtro-duplo" },
-      h("div", {}, h("p", { className: "rotulo" }, "Encosta virada para"), rosa),
+      h("div", {}, h("p", { className: "rotulo" }, "Encosta virada para"), rosaDeLados(f, ao, "Lados para onde a encosta olha")),
       h("div", {},
         regua("Planeio exigido", "planeio", 3, 6.5, 0.5, (v) => `até ${num(v, v % 1 ? 1 : 0)}:1`),
         regua("Desnível até o pouso", "desnivel", 150, 1000, 50, (v) => `${num(v)} m ou mais`),
@@ -67,9 +76,23 @@ export function filtros(estado, ao) {
       PARTES.map(([k, nome]) => regua(nome, k, 0, 0.6, 0.05, (v) => (v === 0 ? "não conta" : `${Math.round(100 * v)}`), estado.pesos))));
 }
 
-/** Lista ordenada, 40 por vez. */
-export function lista(alvo, itens, { ordem, modo, total, vento, temVento, aoEscolher, aoOrdenar, aoPassar, cidade }) {
+/** Lista ordenada, 40 por vez. `ordens` são os pares de valor e nome do seletor; `vazio`, o que dizer sem nenhum item. */
+export function rol(alvo, itens, { titulo, ordem, ordens, temVento, aoOrdenar, linha, vazio }) {
   let quantos = 40;
+  const ul = h("ol", { className: "lista" }), mais = h("button", { className: "secundario", onclick: () => { quantos += 40; desenha(); } }, "Mostrar mais");
+  const desenha = () => { poe(ul, itens.slice(0, quantos).map(linha)); mais.hidden = quantos >= itens.length; };
+  desenha();
+  poe(alvo,
+    h("div", { className: "lista-topo" }, h("h2", {}, titulo),
+      h("label", { className: "campo" }, "Ordenar por ", h("select", { onchange: (e) => aoOrdenar(e.target.value) }, ordens.map(([v, t]) => h("option", { value: v, selected: v === ordem, disabled: v === "vento" && !temVento }, t))))),
+    itens.length > quantos ? h("p", { className: "rotulo so-largo" }, "No mapa, aproxime para ver os que ficam juntos.") : null,
+    itens.length ? null : h("p", { className: "vazio" }, vazio), ul, mais);
+}
+
+/** O vento da hora em uma linha, com o motivo quando a cor sozinha não explica. */
+export const ventoNaHora = (v) => `${num(v.vel)} km/h de ${SIGLAS[setorDe(v.dir)]}, rajada ${num(v.rajada)}${/^(chuva|vento meio|vento de [lc])/.test(v.porque) ? `, ${v.porque}` : ""}`;
+
+export function lista(alvo, itens, { ordem, modo, total, vento, temVento, aoEscolher, aoOrdenar, aoPassar, cidade }) {
   const avisos = (c) => `${paredao(c) ? ", paredão à frente" : ""}${c.recente > 45 ? ", mato alto em volta" : ""}${c.restrito ? ", espaço aéreo restrito" : ""}`;
   const fatos = (c) => `desce ${metros(c.desnivel)}, planeio ${num(c.planeio_exigido, c.planeio_exigido % 1 ? 1 : 0)}:1, estrada a ${distancia(Math.max(10, c.estrada))}${cidade ? `, a ${num(c.longe)} km de ${cidade}` : ""}`;
   const linha = (c) => {
@@ -78,15 +101,11 @@ export function lista(alvo, itens, { ordem, modo, total, vento, temVento, aoEsco
       // igual ao mapa: pela previsão o disco inteiro tem a cor, pela nota só a fatia
       disco([c.frente], v ? { lado: 34, fundo: `var(--${v.classe})`, cor: "#fff" } : { lado: 34, cor: `var(--${faixaNota(c.nota)})` }),
       h("span", { className: "nome" }, nomeDo(c)), h("span", { className: "valor" }, v ? CLASSES[v.classe].nome : num(c.nota)),
-      h("span", { className: "sub" }, `${c.municipio} ${c.uf}, virada para ${NOMES[setorDe(c.frente)]}, ${metros(c.altitude)}`, h("br"), v ? `${num(v.vel)} km/h de ${SIGLAS[setorDe(v.dir)]}, rajada ${num(v.rajada)}${/^(chuva|vento meio|vento de [lc])/.test(v.porque) ? `, ${v.porque}` : ""}` : fatos(c), avisos(c))));
+      h("span", { className: "sub" }, `${c.municipio} ${c.uf}, virada para ${NOMES[setorDe(c.frente)]}, ${metros(c.altitude)}`, h("br"), v ? ventoNaHora(v) : fatos(c), avisos(c))));
   };
-  const ul = h("ol", { className: "lista" }), mais = h("button", { className: "secundario", onclick: () => { quantos += 40; desenha(); } }, "Mostrar mais");
-  const desenha = () => { poe(ul, itens.slice(0, quantos).map(linha)); mais.hidden = quantos >= itens.length; };
-  desenha();
-  poe(alvo,
-    h("div", { className: "lista-topo" }, h("h2", {}, itens.length === 1 ? "1 ponto" : `${num(itens.length)} pontos`),
-      h("label", { className: "campo" }, "Ordenar por ", h("select", { onchange: (e) => aoOrdenar(e.target.value) },
-        [["nota", "nota"], ["vento", "vento na hora"], ...(cidade ? [["perto", "distância"]] : []), ["estrada", "estrada mais perto"], ["desnivel", "maior desnível"]].map(([v, t]) => h("option", { value: v, selected: v === ordem, disabled: v === "vento" && !temVento }, t))))),
-    itens.length > quantos ? h("p", { className: "rotulo" }, "No mapa, aproxime para ver os que ficam juntos.") : null,
-    itens.length ? null : h("p", { className: "vazio" }, `Nenhum dos ${num(total)} pontos passa nesses filtros. Afrouxe o planeio, o desnível ou a distância da estrada.`), ul, mais);
+  rol(alvo, itens, {
+    titulo: itens.length === 1 ? "1 ponto" : `${num(itens.length)} pontos`, ordem, temVento, aoOrdenar, linha,
+    ordens: [["nota", "nota"], ["vento", "vento na hora"], ...(cidade ? [["perto", "distância"]] : []), ["estrada", "estrada mais perto"], ["desnivel", "maior desnível"]],
+    vazio: `Nenhum dos ${num(total)} pontos passa nesses filtros. Afrouxe o planeio, o desnível ou a distância da estrada.`,
+  });
 }
